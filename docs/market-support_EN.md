@@ -1,5 +1,9 @@
 # Market Support & Boundaries
 
+## A-share Stock and ETF Capital Flow
+
+A-share ETFs currently lack capital-flow coverage. When the status is `not_supported`, decision diagnostics record the coverage limit, and the capital-flow guard leaves the buy recommendation and score intact. If neither stock nor sector flow is available, an error from the primary source is marked `failed` and an empty result is marked `partial`. Buy recommendations can still be downgraded when they lack capital-flow confirmation.
+
 ## US Stock Capital Flow
 
 US stock fundamentals currently lack capital-flow coverage. When capital flow is marked `not_supported`, the report's structured decision diagnostics record this limitation and the capital-flow guard leaves the buy recommendation and score intact. If a capital-flow request fails or returns missing data, the guard still downgrades buy recommendations that lack capital-flow confirmation.

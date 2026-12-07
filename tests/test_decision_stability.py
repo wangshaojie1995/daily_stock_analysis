@@ -200,14 +200,20 @@ def test_preserves_us_buy_when_capital_flow_is_not_supported(
     assert result.confidence_level == "中"
     assert result.dashboard["sentiment_score"] == 85
     assert result.dashboard["decision_stability"]["applied"] is False
-    assert result.dashboard["decision_stability"]["capital_flow_status"] == "市场资金流服务暂不支持"
+    assert result.dashboard["decision_stability"]["capital_flow_status"] == "当前标的暂不支持资金流"
     assert "reason" not in result.dashboard["decision_stability"]
     assert "decision_score_calibration" not in result.dashboard
 
 
 @pytest.mark.parametrize(
     ("code", "status"),
-    [("002812", "failed"), ("AAPL", "failed"), ("AAPL", "not available"), ("AAPL", "partial")],
+    [
+        ("002812", "failed"),
+        ("510300", "failed"),
+        ("AAPL", "failed"),
+        ("AAPL", "not available"),
+        ("AAPL", "partial"),
+    ],
 )
 def test_still_downgrades_buy_when_capital_flow_fails_or_is_missing(code: str, status: str) -> None:
     result = _result(
@@ -226,6 +232,8 @@ def test_still_downgrades_buy_when_capital_flow_fails_or_is_missing(code: str, s
     assert result.decision_type == "hold"
     assert result.sentiment_score == 59
     assert result.dashboard["decision_stability"]["applied"] is True
+    if status == "failed":
+        assert result.dashboard["decision_stability"]["capital_flow_status"] == "资金流取数失败"
     assert "暂不支持" not in result.dashboard["decision_stability"]["capital_flow_status"]
     assert "买入结论缺少资金面确认" in result.dashboard["decision_stability"]["reason"]
 
